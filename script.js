@@ -1,7 +1,7 @@
-// Redirect to login if token not present
-if (window.location.pathname.endsWith('index.html') && !localStorage.getItem('token')) {
-    window.location.href = 'login.html';
-}
+// Redirect to if token not present
+//if (window.location.pathname.endsWith('index.html') && !localStorage.getItem('token')) {
+ //   window.location.href = 'login.html';
+//}
 function abrirTab(index) {
     document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
     document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
@@ -10,7 +10,7 @@ function abrirTab(index) {
     document.querySelectorAll('.tab-btn')[index].classList.add('active');
 
     if (index === 0) {
-        listarClientes();
+        listarAlunos();
     }
 }
 
@@ -63,13 +63,12 @@ async function calcularIMC() {
     }
 }
 
-async function cadastrarAlunos() {
+async function cadastrarAluno() {
     const dados = {
     
         nome: document.getElementById("nome").value,
         email: document.getElementById("email").value,
-        matriculas: document.getElementById("matriculas").value,
-        dataNascimento : document.getElementById("dataNascimento").value,
+        senha : document.getElementById("senha").value,
    
     };
 
@@ -85,18 +84,18 @@ async function cadastrarAlunos() {
         const resultado = await res.json();
         document.getElementById("resultadoAlunos").innerHTML = formatarResposta(resultado);
     } catch (erro) {
-        document.getElementById("resultadoAlunos").innerHTML = formatarResposta({ erro: "Falha na comunicação com o servidor." });
+        document.getElementById("resultadoAlunos").innerHTML = formatarResposta({ erro: "Falha na comunicação com o servidor." })
     }
 }
 
 async function login() {
     const dados = {
-        user: document.getElementById("user").value,
+        email: document.getElementById("email").value,
         senha: document.getElementById("senha").value
     }
 
     try {
-        const res = await fetch("http://localhost:3000/login", {
+        const res = await fetch("http://localhost:3000/alunos/login", {
             method: "POST",
             headers: {
                 "Content-Type": "application/json"
@@ -109,7 +108,7 @@ async function login() {
             localStorage.setItem("token", resultado.token);
             window.location.href = "index.html";
         } else {
-            alert("Login inválido!");
+            alert(resultado.message);
         }
     } catch (erro) {
         alert("Falha na comunicação com o servidor.");
@@ -118,7 +117,6 @@ async function login() {
 
 async function cadastrarUsuario() {
     const dados = {
-        nome: document.getElementById("nome").value,
         email: document.getElementById("email").value,
         senha: document.getElementById("senha").value
     }
@@ -156,20 +154,20 @@ async function listarAlunos() {
 
     try {
         const res = await fetch("http://localhost:3000/alunos");
-        constalunos = await res.json();
+        const alunos = await res.json();
         renderizarAlunos(alunos);
     } catch (erro) {
-        const container = document.getElementById("listaAlunos");
+        const container = document.getElementById("listarAlunos");
         if (container) {
             container.innerHTML = `<div style="color: #721c24; padding: 15px; background: #f8d7da; border: 1px solid #f5c6cb; border-radius: 5px;">⚠️ Falha ao carregar alunos do servidor.</div>`;
         }
     }
 }
 
-async function buscaralunos() {
-    const idBusca = document.getElementById("busca_id").value.trim();
+async function buscarAlunos() {
+    const idBusca = document.getElementById("busca_alunos").value.trim();
     if (!idBusca) {
-        listaralunos();
+        listarAlunos();
         return;
     }
 
@@ -182,7 +180,7 @@ async function buscaralunos() {
         const filtrados = alunos.filter(c => c.id && c.id.replace(/\D/g, '') === idLimpo);
         renderizaralunos(filtrados);
     } catch (erro) {
-        const container = document.getElementById("listaAlunos");
+        const container = document.getElementById("listarAlunos");
         if (container) {
             container.innerHTML = `<div style="color: #721c24; padding: 15px; background: #f8d7da; border: 1px solid #f5c6cb; border-radius: 5px;">⚠️ Falha ao buscar  matriculas.</div>`;
         }
@@ -190,7 +188,7 @@ async function buscaralunos() {
 }
 
 function renderizarAlunos(alunos) {
-    const container = document.getElementById("listaAlunos");
+    const container = document.getElementById("listarAlunos");
     if (!container) return;
 
     if (!alunos |alunos.length === 0) {
@@ -202,10 +200,10 @@ function renderizarAlunos(alunos) {
     alunos.forEach(alunos => {
         html += `
             <div class="alunos-card">
-                <h3>${aluno.nome || 'Sem Nome'}</h3>
-                <p><strong>email:</strong> ${aluno.email || '-'} anos</p>
-                <p><strong>matricula:</strong> ${aluno.matricula || '-'},
-                <p><strong>dataNacimento:</strong> ${aluno.dataNacimento|| '-'}</p>
+                <h3>${alunos.nome || 'Sem Nome'}</h3>
+                <p><strong>email:</strong> ${alunos.email || '-'} anos</p>
+                <p><strong>matricula:</strong> ${alunos.matricula || '-'},
+                <p><strong>dataNacimento:</strong> ${alunos.dataNacimento|| '-'}</p>
             </div>
         `;
     });
